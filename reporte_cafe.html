@@ -262,7 +262,7 @@
     return '<img src="' + CONFIG.logos + archivo + '" alt="' + esc(alt) + '"' + (clase ? ' class="' + clase + '"' : '') + '>';
   }
 
-  // Código del reporte: CM3D-<DNI>-<código de parcela>-<profundidad>
+  // Código del reporte: CM3D-<DNI>-<N.° de parcela>-<profundidad>
   // Mismo DNI, parcela y profundidad => mismo código.
   var COD_PROF = {
     '0–30 cm': '030', '30–60 cm': '3060', '60–90 cm': '6090',
@@ -276,7 +276,10 @@
       // Consulta libre (geometría dibujada): sin DNI, se identifica por el área
       dni = 'LIBRE' + Math.round((n(d.area_ha) || 0) * 100);
     }
-    var par = String(d.codigo_parcela || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    // Solo el número de parcela (P01, P02…), sin el código de socio
+    var cp = String(d.codigo_parcela || '').toUpperCase();
+    var mp = cp.match(/P\d+$/);
+    var par = mp ? mp[0] : cp.replace(/[^A-Z0-9]/g, '');
     return 'CM3D-' + dni + (par ? '-' + par : '') + '-' + prof;
   }
 
