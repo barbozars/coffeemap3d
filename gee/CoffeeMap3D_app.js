@@ -1303,17 +1303,22 @@ function generarReporte() {
                 paleta: palette_soil, unidades: ''});
   });
 
-  var apilada = ee.Image.cat(mapas.map(function(m, i) { return m.img.rename('m' + i); }));
+  // Mín./máx. de cada mapa por separado (igual que la tabla estadística)
+  var rangos = {};
+  mapas.forEach(function(m, i) {
+    var r = m.img.rename('v').reduceRegion({
+      reducer: ee.Reducer.minMax(),
+      geometry: aoi,
+      crs: PROY,
+      scale: ESCALA,
+      maxPixels: 1e13,
+      tileScale: 4
+    });
+    rangos['m' + i + '_min'] = r.get('v_min');
+    rangos['m' + i + '_max'] = r.get('v_max');
+  });
 
-  apilada.reduceRegion({
-    reducer: ee.Reducer.minMax(),
-    geometry: aoi,
-    crs: PROY,
-    scale: ESCALA,
-    bestEffort: true,
-    maxPixels: 1e13,
-    tileScale: 4
-  }).evaluate(function(s, error) {
+  ee.Dictionary(rangos).evaluate(function(s, error) {
 
     if (solicitud !== contadorReporte) {
       return;
@@ -1341,7 +1346,7 @@ function generarReporte() {
     });
 
     // Mapa de ubicación: mediana Sentinel-2 (último año, nubes < 20 %) + contorno
-    var marco = aoi.buffer(250, 5).bounds(5);
+    var marco = aoi.buffer(60, 5).bounds(5);
     var s2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
       .filterBounds(marco)
       .filterDate(ee.Date(Date.now()).advance(-1, 'year'), ee.Date(Date.now()))
@@ -1352,7 +1357,7 @@ function generarReporte() {
       .paint(ee.FeatureCollection([ee.Feature(aoi)]), 1, 3)
       .visualize({palette: ['FFFF00']});
     ee.ImageCollection([s2, contorno]).mosaic()
-      .getThumbURL({region: marco, dimensions: 500, format: 'jpg'}, function(url, err) {
+      .getThumbURL({region: marco, dimensions: 640, format: 'jpg'}, function(url, err) {
         extra.mapaUbicacion = err ? null : url;
         terminar();
       });

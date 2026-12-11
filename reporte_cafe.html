@@ -53,9 +53,10 @@
     padding: 8px 12px; border-radius: 4px; color: #fff;
     background: linear-gradient(90deg, var(--cafe), #795548);
   }
-  .cab h1 { margin: 0; font-size: 15px; letter-spacing: .2px; white-space: nowrap; }
+  .cab > div:first-child { min-width: 0; }
+  .cab h1 { margin: 0; font-size: 14px; letter-spacing: .2px; }
   .cab .sub { font-size: 10.5px; opacity: .9; }
-  .cab .der { text-align: right; font-size: 10px; opacity: .95; white-space: nowrap; }
+  .cab .der { flex-shrink: 0; text-align: right; font-size: 10px; opacity: .95; white-space: nowrap; }
   .cab .der b { font-size: 11.5px; }
 
   h2 {
@@ -69,7 +70,7 @@
   .ficha-wrap.sin-ubic { grid-template-columns: 1fr; }
   .ficha { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; align-content: start; }
   .ficha div { padding: 4px 0; border-bottom: 1px dotted var(--borde); display: flex; }
-  .ficha b { color: var(--cafe); min-width: 92px; display: inline-block; }
+  .ficha b { color: var(--cafe); min-width: 82px; flex-shrink: 0; display: inline-block; }
   .ubic { border: 1px solid var(--borde); padding: 4px; }
   .ubic img { width: 100%; height: 46mm; object-fit: cover; display: block; }
   .ubic p { margin: 3px 0 0; font-size: 9.5px; color: var(--suave); text-align: center; }
