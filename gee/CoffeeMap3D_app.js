@@ -7,7 +7,7 @@
 // 1. DATOS DE ENTRADA
 // ============================================================================
 // v2: códigos de parcela COD_SOCIO-P01, -P02… y DNI a 8 dígitos
-var parcelas = ee.FeatureCollection('projects/ee-ebarcas2404/assets/CoffeeMap3D/Parcelas_CoffeeMap3Dv2');
+var parcelas = ee.FeatureCollection('projects/ee-ebarcas2404/assets/CoffeeMap3D/Parcelas_CoffeeMap3Dv2_DNI');
 var area_estudio = ee.FeatureCollection('projects/ee-ebarcas2404/assets/CoffeeMap3D/Area_CoffeeMap3D');
 var AreaEstudio = area_estudio.geometry();
 
@@ -512,6 +512,7 @@ function limpiarSeleccion() {
   parcelaLabel.setValue('Código de parcela: —');
   sectorLabel.setValue('Sector: —');
   ocultarSelectorParcelas();
+  productorSelect.style().set('shown', false);
   areaLabel.setValue('Área: — ha');
   perimeterLabel.setValue('Perímetro: — m');
 
@@ -540,7 +541,12 @@ function drawPoint()     { clearGeometry(); drawingTools.setShape('point');     
 // ============================================================================
 // 8. PANEL IZQUIERDO
 // ============================================================================
-var productorBox = ui.Textbox({placeholder: 'Nombre del productor...', style: {stretch: 'horizontal'}});
+var productorBox = ui.Textbox({placeholder: 'Parte del nombre y Enter (ej.: silvia ocampo)',
+                               style: {stretch: 'horizontal'}});
+// Lista desplegable con los productores que coinciden con lo escrito
+var productorSelect = ui.Select({placeholder: 'Productores encontrados...',
+                                 style: {stretch: 'horizontal', shown: false}});
+var busquedaLabel = ui.Label('', estilo({fontSize: '11px', color: '#666666', margin: '2px 8px'}));
 var dniBox = ui.Textbox({placeholder: 'DNI...', style: {stretch: 'horizontal'}});
 
 var productorLabel = ui.Label('Productor: —', EST.texto);
@@ -574,7 +580,9 @@ var leftPanel = ui.Panel({
     ui.Label('Búsqueda de parcela', EST.seccion),
     ui.Label('Nombre del productor', EST.etiqueta),
     productorBox,
+    productorSelect,
     buscarProductorBtn,
+    busquedaLabel,
     ui.Label('DNI', EST.etiqueta),
     dniBox,
     buscarDniBtn,
@@ -602,7 +610,7 @@ var leftPanel = ui.Panel({
     ui.Button({label: '⏹ Finalizar dibujo', onClick: detenerDibujo,    style: {stretch: 'horizontal'}}),
     ui.Button({label: '✖ Limpiar selección', onClick: limpiarSeleccion, style: {stretch: 'horizontal'}})
   ],
-  style: {width: '320px', padding: '12px', backgroundColor: '#ffffff'}
+  style: {width: '280px', padding: '10px', backgroundColor: '#ffffff'}
 });
 
 
@@ -668,7 +676,7 @@ var rightPanel = ui.Panel({
     recomMiniTitulo,
     recomMiniMapPanel
   ],
-  style: {width: '540px', padding: '12px', backgroundColor: '#ffffff'}
+  style: {width: '430px', padding: '10px', backgroundColor: '#ffffff'}
 });
 
 
@@ -725,6 +733,19 @@ var leyenda = ui.Panel({
 });
 
 map.add(leyenda);
+
+// Botón para ocultar / mostrar el panel derecho (más espacio para el mapa)
+var panelDerechoVisible = true;
+var togglePanelBtn = ui.Button({
+  label: 'Ocultar panel ▶',
+  style: {position: 'top-right', padding: '0', margin: '40px 4px 0 0'},
+  onClick: function() {
+    panelDerechoVisible = !panelDerechoVisible;
+    rightPanel.style().set('shown', panelDerechoVisible);
+    togglePanelBtn.setLabel(panelDerechoVisible ? 'Ocultar panel ▶' : '◀ Mostrar panel');
+  }
+});
+map.add(togglePanelBtn);
 
 function actualizarLeyenda(titulo, vmin, vmax, paleta) {
   leyendaTitulo.setValue(titulo);
@@ -828,7 +849,7 @@ function showParameter() {
         color: 1,
         width: 3
       });
-      map.addLayer(outlineAOI, {palette: ['000000']}, 'Área seleccionada');
+      map.addLayer(outlineAOI, {palette: ['FF00FF']}, 'Área seleccionada');   // magenta
     }
 
     actualizarLeyenda(nombres[key], vmin, vmax, paleta);
@@ -908,7 +929,7 @@ function updateStatistics(geometry) {
     tablaPanel.add(crearTabla(
       encabezados,
       filas,
-      ['180px', '90px', '90px', '90px']
+      ['160px', '70px', '70px', '70px']
     ));
 
     REPORTE.estadisticas = {profundidad: claveStats, encabezados: encabezados, filas: filas};
@@ -953,8 +974,8 @@ function crearMiniMapaImagen(img, titulo, paleta, geometry, unidades) {
 
     var miniatura = ui.Thumbnail({
       image: img.clip(geometry).visualize({min: vmin, max: visMax, palette: paleta}),
-      params: {region: geometry, dimensions: 220, format: 'PNG'},
-      style: {width: '100%', height: '150px'}
+      params: {region: geometry, dimensions: 180, format: 'PNG'},
+      style: {maxWidth: '180px', height: '140px', margin: '0 auto'}
     });
 
     container.add(miniatura);
@@ -1035,7 +1056,8 @@ function crearTabla(encabezados, filas, anchos) {
     var celdas = valores.map(function(v, i) {
       return ui.Label(String(v), estilo({
         width: anchos[i],
-        margin: '3px 4px',
+        margin: '3px 3px',
+        fontSize: '11.5px',
         fontWeight: esEncabezado ? 'bold' : 'normal',
         color: esEncabezado ? COLOR_MARCA : COLOR_TEXTO,
         textAlign: i === 0 ? 'left' : 'right',
@@ -1146,7 +1168,7 @@ function generarRecomendacion(geometry) {
     recomTablaPanel.add(crearTabla(
       encProf,
       filasProf,
-      ['115px', '55px', '55px', '55px', '55px', '55px', '55px']
+      ['100px', '43px', '43px', '43px', '43px', '43px', '43px']
     ));
 
     // ---------------------------------------------------------
@@ -1168,7 +1190,7 @@ function generarRecomendacion(geometry) {
     recomDetallePanel.add(crearTabla(
       encBalance,
       filasBalance,
-      ['60px', '70px', '65px', '70px', '75px', '70px']
+      ['50px', '60px', '60px', '60px', '66px', '60px']
     ));
     recomDetallePanel.add(ui.Label(
       'Oferta = suministro del suelo × FC × disponibilidad.  ' +
@@ -1475,6 +1497,7 @@ function loadParcel(feature) {
   updateGeometryInfo(currentAOI);
 
   estadoLabel.setValue('Parcela seleccionada correctamente.');
+  busquedaLabel.setValue('');
 
   map.centerObject(currentAOI, 17);
 
@@ -1508,6 +1531,7 @@ parcelaSelect.onChange(cargarParcelaPorIndice);
 function cargarResultado(result) {
 
   ocultarSelectorParcelas();
+  productorSelect.style().set('shown', false);
 
   // Datos básicos (sin geometría) de hasta 50 parcelas encontradas
   // Lista simple de diccionarios (propiedades + idx), fácil de leer en el cliente
@@ -1574,20 +1598,113 @@ function cargarResultado(result) {
 // ============================================================================
 // 19. BUSCAR PRODUCTOR
 // ============================================================================
+// ----------------------------------------------------------------------------
+// Búsqueda aproximada: sin tildes ni mayúsculas, palabras en cualquier orden
+// ----------------------------------------------------------------------------
+var PRODUCTORES = null;   // [{nombre, dni, n, clave}] cargado al iniciar
+
+function normalizar(t) {
+  return String(t || '').toLowerCase()
+    .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
+    .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/ñ/g, 'n')
+    .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+var cargandoProductores = false;
+var busquedaPendiente = false;
+
+function cargarProductores() {
+  if (PRODUCTORES !== null || cargandoProductores) { return; }
+  cargandoProductores = true;
+  // Solo atributos (sin geometría): consulta liviana
+  parcelas.select(['Nombre_Pro', 'DNI'], null, false)
+    .reduceColumns(ee.Reducer.toList(2), ['Nombre_Pro', 'DNI'])
+    .evaluate(function(r, error) {
+      cargandoProductores = false;
+      if (error || !r) {
+        busquedaLabel.setValue('No se pudo cargar la lista de productores: ' + error +
+                               '. Pulse "Buscar" de nuevo.');
+        return;
+      }
+      var porDni = {};
+      r.list.forEach(function(f) {
+        var nombre = String(f[0] || '').trim(), dni = String(f[1] || '').trim();
+        if (!nombre) { return; }
+        var k = dni || nombre;
+        if (!porDni[k]) { porDni[k] = {nombre: nombre, dni: dni, n: 0, clave: normalizar(nombre)}; }
+        porDni[k].n += 1;
+      });
+      PRODUCTORES = Object.keys(porDni).map(function(k) { return porDni[k]; })
+        .sort(function(a, b) { return a.clave < b.clave ? -1 : 1; });
+      if (busquedaPendiente) {      // el usuario ya había buscado: ejecutar ahora
+        busquedaPendiente = false;
+        searchProducer();
+      } else {
+        busquedaLabel.setValue('');
+      }
+    });
+}
+
+cargarProductores();   // se carga al iniciar la app
+
+function avisarBusqueda(msg) {
+  busquedaLabel.setValue(msg);
+  estadoLabel.setValue(msg);
+}
+
 function searchProducer() {
 
   var value = productorBox.getValue().trim();
 
   if (!value) {
-    estadoLabel.setValue('Ingrese el nombre del productor.');
+    avisarBusqueda('Ingrese parte del nombre del productor.');
+    return;
+  }
+  if (PRODUCTORES === null) {
+    busquedaPendiente = true;
+    avisarBusqueda('Cargando la lista de productores… la búsqueda se hará automáticamente.');
+    cargarProductores();
     return;
   }
 
-  estadoLabel.setValue('Buscando productor...');
+  var palabras = normalizar(value).split(' ');
+  var encontrados = PRODUCTORES.filter(function(p) {
+    return palabras.every(function(w) { return p.clave.indexOf(w) !== -1; });
+  });
 
-  var result = parcelas.filter(ee.Filter.stringContains('Nombre_Pro', value));
-  cargarResultado(result);
+  productorSelect.items().reset([]);
+
+  if (encontrados.length === 0) {
+    productorSelect.style().set('shown', false);
+    avisarBusqueda('No se encontró ningún productor con "' + value + '".');
+    return;
+  }
+
+  if (encontrados.length === 1) {
+    productorSelect.style().set('shown', false);
+    seleccionarProductor(encontrados[0].dni || encontrados[0].nombre);
+    return;
+  }
+
+  productorSelect.items().reset(encontrados.slice(0, 100).map(function(p) {
+    return {label: p.nombre + (p.n > 1 ? '  (' + p.n + ' parcelas)' : ''),
+            value: p.dni || p.nombre};
+  }));
+  productorSelect.style().set('shown', true);
+  avisarBusqueda(encontrados.length + ' productores coinciden' +
+                       (encontrados.length > 100 ? ' (se muestran 100)' : '') +
+                       '. Elija uno en la lista.');
 }
+
+function seleccionarProductor(clave) {
+  if (!clave) { return; }
+  avisarBusqueda('Buscando parcelas del productor...');
+  var filtro = /^\d+$/.test(clave) ? ee.Filter.eq('DNI', clave) : ee.Filter.eq('Nombre_Pro', clave);
+  cargarResultado(parcelas.filter(filtro));
+}
+
+productorSelect.onChange(seleccionarProductor);
+productorBox.onChange(searchProducer);   // Enter en el cuadro de texto
 
 
 // ============================================================================
