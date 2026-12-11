@@ -1541,12 +1541,21 @@ function cargarResultado(result) {
     }
 
     // Varias parcelas: el usuario elige
+    // ¿Hay más de un productor en el resultado? (p. ej. búsqueda por nombre)
+    var dnis = {};
+    r.lista.forEach(function(p) { dnis[String(p.DNI)] = true; });
+    var variosProductores = Object.keys(dnis).length > 1;
+
     var items = r.lista.map(function(p) {
       var codigo = p.COD_SOCIO;
       Object.keys(p).forEach(function(k) { if (/^C.digo_Pa/i.test(k)) { codigo = p[k]; } });
+      // Solo el número de parcela (P01, P02…)
+      var m = String(codigo || '').match(/P\d+$/);
+      var parcela = m ? m[0] : (codigo || 'Sin código');
       return {
-        label: (codigo || 'Sin código') + ' · ' + (p.Sector || 'Sin sector') + ' · ' +
-               Number(p.Area_ha || 0).toFixed(2) + ' ha · ' + (p.Nombre_Pro || ''),
+        label: parcela + ' · ' + (p.Sector || 'Sin sector') + ' · ' +
+               Number(p.Area_ha || 0).toFixed(2) + ' ha' +
+               (variosProductores ? ' · ' + (p.Nombre_Pro || '') : ''),
         value: p.idx
       };
     });

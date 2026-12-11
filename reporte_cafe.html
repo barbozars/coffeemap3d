@@ -387,16 +387,22 @@
             '</tr></thead><tbody>';
     NUTR.forEach(function (nom) {
       var r = b[nom]; if (!r) { return; }
-      var cubierto = r.req !== null && r.req <= 0;
+      // El estado depende de lo que se aplica (promedio de los píxeles con déficit)
+      var cubierto = r.aplicar === null || r.aplicar <= 0;
+      var reqTxt = (r.req !== null && r.req <= 0)
+        ? (cubierto ? 'Excedente ' + miles(-r.req, 1) : 'Variable*')
+        : num(r.req);
       h += '<tr><td>' + esc(nom) + '</td><td>' + num(r.oferta) + '</td><td>' + num(r.demanda) + '</td>' +
-           '<td>' + (cubierto ? 'Excedente ' + miles(-r.req, 1) : num(r.req)) + '</td>' +
+           '<td>' + reqTxt + '</td>' +
            '<td><b>' + num(r.aplicar) + '</b></td>' +
            (cubierto ? '<td class="ok">Cubierto</td>' : '<td class="ap">Aplicar</td>') + '</tr>';
     });
     return h + '</tbody></table>' +
       '<p class="nota">Oferta = suministro del suelo × factor de conversión × disponibilidad. ' +
       'Requerimiento = (demanda − oferta) ÷ eficiencia × 1.55 (fruto + biomasa foliar). ' +
-      '"Excedente": el suelo cubre la demanda y no se requiere aplicación.</p></section>';
+      '"Excedente": el suelo cubre la demanda y no se requiere aplicación. ' +
+      '*Variable: en promedio el suelo cubre la demanda, pero algunas zonas de la parcela presentan déficit; ' +
+      '"A aplicar" es el promedio del requerimiento de esas zonas sobre toda la parcela (ver mapa de la sección 5).</p></section>';
   }
 
   // Interpretación química (usa d.suelo si la app lo envía; si no, el texto)
